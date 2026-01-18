@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DOS Media Player</title>
+
+<style>
+/* ===== ANDALE MONO / DOS STYLE ===== */
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    color: #00ff00;
+    font-family:
+        "Andale Mono",
+        "Lucida Console",
+        "Courier New",
+        monospace;
+    overflow: hidden;
+}
+
+#screen {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 12px;
+    white-space: pre;
+    line-height: 1.1em;
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+.cursor {
+    animation: blink 1s steps(1) infinite;
+}
+</style>
+</head>
+
+<body>
+
+<div id="screen"></div>
+
+<script>
+/* ===== FAKE MEDIA DATA ===== */
+const videos = [
+    "sample_video_01.mov",
+    "sample_video_02.mp4",
+    "sample_video_03.avi"
+];
+
+const chunks = [
+    "[####                ] 12%",
+    "[########            ] 27%",
+    "[#############       ] 55%",
+    "[#################   ] 82%",
+    "[####################] 100%"
+];
+
+const screen = document.getElementById("screen");
+let buffer = [];
+let videoIndex = 0;
+let chunkIndex = 0;
+
+/* ===== ADD LINE FROM BOTTOM UP ===== */
+function pushLine(text) {
+    buffer.push(text);
+    if (buffer.length > 28) buffer.shift();
+    screen.textContent = buffer.join("\n") + "\n> _";
+}
+
+/* ===== SIMULATED MEDIA PLAYER ===== */
+function loadNextChunk() {
+    if (chunkIndex < chunks.length) {
+        pushLine("Loading chunk: " + chunks[chunkIndex]);
+        chunkIndex++;
+    } else {
+        pushLine("Playback ready.");
+        pushLine("Playing " + videos[videoIndex] + "...");
+        pushLine("[▶] ███████████████████████████");
+        videoIndex++;
+        chunkIndex = 0;
+
+        if (videoIndex < videos.length) {
+            setTimeout(() => {
+                pushLine("");
+                pushLine("Opening media file...");
+                pushLine(videos[videoIndex]);
+            }, 900);
+        } else {
+            setTimeout(() => {
+                pushLine("");
+                pushLine("All media finished.");
+                pushLine("System halted.");
+            }, 900);
+            clearInterval(loop);
+        }
+    }
+}
+
+/* ===== BOOT SEQUENCE ===== */
+pushLine("DOS Media Player v1.1");
+pushLine("(C) 1994 RetroSoft");
+pushLine("");
+pushLine("Detecting Andale Mono...");
+pushLine("Font loaded.");
+pushLine("");
+pushLine("Opening media file...");
+pushLine(videos[0]);
+
+const loop = setInterval(loadNextChunk, 750);
+</script>
+
+</body>
+</html>
